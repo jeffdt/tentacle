@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tentacle settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Tentacle</h1>
+    <p class="subtitle">Buttons and color are configured in <code id="config-path-hint">~/.hammerspoon/tentacle_config.json</code> on your machine. Reload a page to apply edits.</p>
+
+    <section class="panel">
+      <h2>Hammerspoon</h2>
+      <dl class="status">
+        <dt>Server</dt><dd id="status-server">checking…</dd>
+        <dt>Config in use</dt><dd id="status-source"></dd>
+        <dt>Config path</dt><dd id="status-path"></dd>
+        <dt>Last fetch</dt><dd id="status-fetched"></dd>
+        <dt>Skeleton version</dt><dd id="status-skeleton"></dd>
+        <dt>Validation errors</dt><dd id="status-errors"></dd>
+        <dt>Buttons per surface</dt><dd id="status-counts"></dd>
+        <dt>Lua overrides</dt><dd id="status-overrides"></dd>
+      </dl>
+      <button id="refetch" type="button">Refetch now</button>
+    </section>
+
+    <section class="panel">
+      <h2>Surfaces</h2>
+      <p class="hint">Where each button-carrying page is and what it sends. Add or remove buttons in <code>tentacle_config.json</code>; add a new surface by editing this repo.</p>
+      <div id="surfaces"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Color</h2>
+      <div class="row">
+        <span class="swatch" id="color-swatch"></span>
+        <code id="config-path">~/.hammerspoon/tentacle_config.json</code>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Port</h2>
+      <p class="hint">Only change this if your tentacle.lua uses a different <code>M.PORT</code>.</p>
+      <div class="row">
+        <label for="port">Config server port</label>
+        <input type="number" id="port" min="1" max="65535">
+        <button id="save-port" type="button" class="primary">Save</button>
+        <button id="reset-port" type="button">Use default</button>
+        <span class="feedback" id="port-status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/surfaces.js"></script>
+  <script src="../surfaces/github-pr.js"></script>
+  <script src="../surfaces/github-code.js"></script>
+  <script src="../surfaces/sentry-issue.js"></script>
+  <script src="../surfaces/linear-ticket.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

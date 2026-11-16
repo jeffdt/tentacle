@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Tentacle",
+  "version": "0.2.0",
+  "description": "Browser tentacle: launcher buttons that fire hammerspoon:// deep links to workflows on your machine.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApFXCxgcSMmT7kk/MyxYdDcneqxLKJ66EIxfuvj6mse5RJARjlmviK3Q7tWRNPg0bOSuw5pUSWt3YUpaRxp0k/WLMDO2Mph9YmaAG98DN84I2EAhqo+3LVf5DUOs6NTVXGNX7cB893/dsQAgBDhUGcbXC1y87oCVMbcOdhMThtClojXGRmSf/41x+3zs7dsJciU45jbxPQ9GAJT7Ff1B2FADxl4X5JXtrCQElKpsQNGFug3NYhKp2Onp6ypqEj0jQW44lpjmqp1P5YIVWHGJwYzBUSc4kKpxBLB1icoSiffSaZCC1/A+Jr7V+44zOKOGE4ybCvt8UGvksFxz0bjwYuQIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Tentacle",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*/*/pull/*"],
+      "js": ["lib/icons.js", "lib/dropdown.js", "lib/inject-button.js", "lib/surfaces.js", "surfaces/github-pr.js", "lib/boot.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://github.com/*/*/blob/*", "https://github.com/*/*/tree/*"],
+      "js": ["lib/icons.js", "lib/dropdown.js", "lib/inject-button.js", "lib/surfaces.js", "surfaces/github-code.js", "lib/boot.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.sentry.io/issues/*"],
+      "js": ["lib/icons.js", "lib/dropdown.js", "lib/inject-button.js", "lib/surfaces.js", "surfaces/sentry-issue.js", "lib/boot.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://linear.app/*"],
+      "js": ["lib/icons.js", "lib/dropdown.js", "lib/inject-button.js", "lib/surfaces.js", "surfaces/linear-ticket.js", "lib/boot.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

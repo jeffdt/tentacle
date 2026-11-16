@@ -1,0 +1,21 @@
+{
+  "ignore_dirs": [
+    "node_modules",
+    "target",
+    "build",
+    "dist",
+    "tmp",
+    ".gradle",
+    "DerivedData",
+    ".venv",
+    "__pycache__",
+    ".next",
+    ".turbo",
+    ".cache",
+    "coverage",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".tox",
+    "vendor"
+  ]
+}

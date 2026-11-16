@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "color": "#6B4C9A",
+  "surfaces": {
+    "github-pr": {
+      "buttons": [
+        { "action": "review",      "text": "🤖 Review",      "prompt": "Review this PR: {url}",                                   "cwd": "~/code/{repo}" },
+        { "action": "walkthrough", "text": "🚶 Walkthrough", "prompt": "Walk me through this PR: {url}",                          "cwd": "~/code/{repo}" },
+        { "action": "feedback",    "text": "💬 Feedback",    "prompt": "Address the unresolved review feedback on this PR: {url}", "cwd": "~/code/{repo}" },
+        { "action": "discuss",     "text": "✏️ Discuss…",    "prompt": "{input}\n\nContext: {url}",                              "cwd": "~/code/{repo}", "input": true, "placeholder": "What do you want to discuss?" }
+      ]
+    },
+    "github-code": {
+      "buttons": [
+        { "action": "discuss", "text": "✏️ Discuss…", "prompt": "{input}\n\nContext: {url}", "cwd": "~/code/{repo}", "input": true, "placeholder": "What do you want to do with this file?" }
+      ]
+    },
+    "sentry-issue": {
+      "buttons": [
+        { "action": "triage", "text": "🚑 Triage", "prompt": "Triage this Sentry issue: {url}" }
+      ]
+    },
+    "linear-ticket": {
+      "buttons": [
+        { "action": "plan",      "text": "🧭 Plan",      "prompt": "Plan this ticket: {url}" },
+        { "action": "implement", "text": "🛠️ Implement", "prompt": "Implement this ticket: {url}" }
+      ]
+    }
+  }
+}
