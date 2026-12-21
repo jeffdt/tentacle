@@ -1,12 +1,12 @@
 ---
 name: onboard
-description: Set up the Tentacle Chrome extension on this machine - installs the Hammerspoon skeleton and example config, generates a personal launcher script, and walks through loading the extension with a live smoke test. Use when someone wants to install, set up, try out, or onboard onto tentacle.
+description: Set up the Tentacle browser extension (Chrome or Firefox) on this machine - installs the Hammerspoon skeleton and example config, generates a personal launcher script, and walks through loading the extension with a live smoke test. Use when someone wants to install, set up, try out, or onboard onto tentacle.
 ---
 
 # Tentacle onboarding wizard
 
-Get the user from zero to a working Tentacle button click. Tentacle is a Chrome
-MV3 extension that injects launcher buttons on GitHub, Sentry, and Linear
+Get the user from zero to a working Tentacle button click. Tentacle is an MV3
+extension for Chrome and Firefox that injects launcher buttons on GitHub, Sentry, and Linear
 pages; each click fires a `hammerspoon://tentacle?surface=...&action=...&url=...`
 deep link. A Hammerspoon skeleton serves a config file to the extension over
 localhost (so buttons, prompts, and colors are configured declaratively, no
@@ -215,12 +215,27 @@ Reload Hammerspoon afterward (`hs -c 'hs.reload()'` or ask the user).
 
 ## Phase 5: Extension install
 
-Walk the user through loading the unpacked extension from this clone:
+Ask which browser they use, then walk them through loading the extension
+from this clone. The same folder serves both; there is no separate build.
+
+Chrome, Arc, or another Chromium browser:
 
 1. Open `chrome://extensions` (or `arc://extensions`).
 2. Enable Developer mode (top right).
 3. Click "Load unpacked", select the repo clone path.
 4. Confirm the Tentacle tile appears.
+
+Firefox:
+
+1. Open `about:debugging#/runtime/this-firefox`, click "Load Temporary
+   Add-on", and select the clone's `manifest.json`.
+2. In `about:addons` > Tentacle > Permissions, allow access to `127.0.0.1`
+   (opt-in in Firefox; without it pages show the dead-tentacle button).
+3. Tell them the first button click will ask which app opens
+   `hammerspoon://` links: pick Hammerspoon and tick "always".
+4. Tell them temporary add-ons vanish when Firefox quits, and point them at
+   README.md's "Install (Firefox)" section for the persistent Developer
+   Edition / Nightly route.
 
 Wait for the user's confirmation before phase 6.
 

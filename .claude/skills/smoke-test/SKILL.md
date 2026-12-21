@@ -150,12 +150,16 @@ the window (tmux styles: attach to see it).
 ## Stage 3: options page reads live
 
 Open the extension's options page (toolbar icon, or Details > Extension
-options from `chrome://extensions`). Confirm the status panel shows the
+options from `chrome://extensions`; in Firefox, the toolbar icon or
+`about:addons` > Tentacle > Preferences). Confirm the status panel shows the
 server reachable and "Config in use: live from Hammerspoon", and that
 "Buttons per surface" matches stage 1's counts. Click "Refetch now" if it
 still shows a stale result from before Hammerspoon reloaded.
 
-Failures: unreachable -> re-check stage 0/1; live but a validation error is
+Failures: unreachable -> re-check stage 0/1, and in Firefox also confirm the
+served `skeleton_version` is 3 or later (older skeletons refuse
+`moz-extension://` origins) and that the `127.0.0.1` permission is allowed on
+Tentacle's Permissions tab in `about:addons`; live but a validation error is
 listed -> read it, it names the offending line in `tentacle_config.json`.
 
 ## Stage 4: real click
@@ -163,7 +167,8 @@ listed -> read it, it names the offending line in `tentacle_config.json`.
 User opens a real page on whichever surface they actually use (a GitHub PR,
 a Sentry issue, a Linear ticket, a GitHub file/directory - does not need to
 match stage 2's picks). Button visible? If not, the problem is
-extension-side: reload the Tentacle tile in `chrome://extensions`,
+extension-side: reload the Tentacle tile in `chrome://extensions` (Firefox:
+Reload in `about:debugging`),
 hard-reload the page, check DevTools console filtered to
 `[tentacle:<surfaceId>]` for which anchor strategy matched. Then click the
 button: terminal should spawn with the expected prompt, and `tentacle.log`

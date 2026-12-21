@@ -53,7 +53,7 @@
 -- Served response shape (application/json):
 --
 --    {
---      "skeleton_version": "2",
+--      "skeleton_version": "3",
 --      "port": 42817,
 --      "config_path": "/Users/you/.hammerspoon/tentacle_config.json",
 --      "config_file_found": true,
@@ -72,7 +72,7 @@
 
 local M = {}
 
-M.VERSION = "2"
+M.VERSION = "3"
 M.CONFIG_VERSION = 2
 
 M.PORT = 42817
@@ -80,12 +80,27 @@ M.BIND_INTERFACE = "127.0.0.1"
 M.CONFIG_ROUTE = "/config"
 
 -- Stable unpacked-extension ID, derived from the `key` field in the
--- extension's manifest.json. Only this origin receives a CORS header. If the
--- manifest key ever changes, this must change with it. The matching manifest
+-- extension's manifest.json. Chrome requests carry this origin; see
+-- M.isExtensionOrigin for Firefox. If the manifest key ever changes, this must
+-- change with it. The matching manifest
 -- `key` value is:
 --   MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApFXCxgcSMmT7kk/MyxYdDcneqxLKJ66EIxfuvj6mse5RJARjlmviK3Q7tWRNPg0bOSuw5pUSWt3YUpaRxp0k/WLMDO2Mph9YmaAG98DN84I2EAhqo+3LVf5DUOs6NTVXGNX7cB893/dsQAgBDhUGcbXC1y87oCVMbcOdhMThtClojXGRmSf/41x+3zs7dsJciU45jbxPQ9GAJT7Ff1B2FADxl4X5JXtrCQElKpsQNGFug3NYhKp2Onp6ypqEj0jQW44lpjmqp1P5YIVWHGJwYzBUSc4kKpxBLB1icoSiffSaZCC1/A+Jr7V+44zOKOGE4ybCvt8UGvksFxz0bjwYuQIDAQAB
 M.EXTENSION_ID = "ojmdbmicbdnedlcbcllaabcpdjnkneng"
 M.EXTENSION_ORIGIN = "chrome-extension://" .. M.EXTENSION_ID
+
+-- Firefox ignores the manifest `key` and gives every install a random
+-- moz-extension://<uuid> origin, so it cannot be pinned. Any such origin is
+-- allowed. The tradeoff: another installed Firefox extension could read the
+-- button config. Web pages still cannot, since their origin is never one of
+-- these.
+M.FIREFOX_ORIGIN_PATTERN = "^moz%-extension://[%x%-]+$"
+
+--- True when `origin` is the Chrome extension's pinned origin or any Firefox
+--- extension origin. Only these receive a CORS header.
+function M.isExtensionOrigin(origin)
+  if type(origin) ~= "string" then return false end
+  return origin == M.EXTENSION_ORIGIN or origin:match(M.FIREFOX_ORIGIN_PATTERN) ~= nil
+end
 
 local HOME = os.getenv("HOME")
 M.CONFIG_PATH = HOME .. "/.hammerspoon/tentacle_config.json"
@@ -475,8 +490,9 @@ local function serve(method, path, headers)
     ["Content-Type"] = "application/json; charset=utf-8",
     ["Cache-Control"] = "no-store",
   }
-  if headerValue(headers, "Origin") == M.EXTENSION_ORIGIN then
-    responseHeaders["Access-Control-Allow-Origin"] = M.EXTENSION_ORIGIN
+  local origin = headerValue(headers, "Origin")
+  if M.isExtensionOrigin(origin) then
+    responseHeaders["Access-Control-Allow-Origin"] = origin
     responseHeaders["Vary"] = "Origin"
   end
   path = (path or "/"):gsub("%?.*$", "")

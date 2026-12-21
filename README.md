@@ -10,7 +10,7 @@ yours: a click can just as well check out a PR branch for manual review,
 kick off a smoke test, or run any other automation that wants to know what
 you had on screen.
 
-A private Chrome MV3 extension that adds buttons to GitHub pull request,
+A private MV3 extension for Chrome and Firefox that adds buttons to GitHub pull request,
 GitHub file/directory, Sentry issue, and Linear ticket pages. Clicking one
 fires a `hammerspoon://tentacle` deep link; a Hammerspoon skeleton on your
 machine renders it into a terminal workflow using buttons you define in a
@@ -30,6 +30,30 @@ JSON config file, no Lua required for the common case.
 
 After pulling updates, click the reload icon on the Tentacle tile in
 `chrome://extensions` and hard-reload the page.
+
+## Install (Firefox)
+
+The same folder loads in Firefox; there is no separate build. Clone the repo
+as above, then:
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and select the clone's `manifest.json`.
+3. Open `about:addons`, click Tentacle, and on its **Permissions** tab allow
+   access to `127.0.0.1`. Firefox treats that host permission as opt-in;
+   without it, pages show the dead-tentacle button.
+4. The first time you click a Tentacle button, Firefox asks which application
+   should open `hammerspoon://` links. Pick Hammerspoon and tick "always".
+
+Firefox removes temporary add-ons when it quits, so repeat steps 1 to 3 after
+a restart. To keep it installed, use Firefox Developer Edition or Nightly: set
+`xpinstall.signatures.required` to `false` in `about:config`, build an archive
+with `git archive --format=zip -o ../tentacle.xpi HEAD` from the clone, and
+install that file from `about:addons` (gear menu, **Install Add-on From
+File**). Rebuild and reinstall the archive after pulling updates. A signed
+build that installs in release Firefox is tracked in issue #2.
+
+After pulling updates to a temporary add-on, click **Reload** on its entry in
+`about:debugging` and hard-reload the page.
 
 ## Host-side wiring (required for buttons to work)
 

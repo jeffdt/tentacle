@@ -1,11 +1,14 @@
 'use strict';
 
-// Service worker: the only part of the extension that talks to the host. A
+// Background script: the only part of the extension that talks to the host. A
 // content script cannot fetch localhost itself because the request would
 // carry the third-party page's origin, which the skeleton refuses; requests
 // from here carry the extension origin the skeleton allows.
 
-importScripts('lib/storage.js');
+// Chrome runs this file as a service worker and needs importScripts. Firefox
+// runs it as an event page, which has no importScripts; there the manifest's
+// background.scripts list loads lib/storage.js first instead.
+if (typeof importScripts === 'function') importScripts('lib/storage.js');
 
 const { CONFIG_VERSION, getPort, readCache, writeCache, ensureStorageVersion } = globalThis.Tentacle;
 

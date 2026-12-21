@@ -3,6 +3,7 @@
 
   const { DEFAULT_PORT, EXPECTED_SKELETON_VERSION, getPort, setPort } = window.Tentacle;
   const DEFAULT_COLOR = '#6B4C9A';
+  const IS_FIREFOX = location.protocol === 'moz-extension:';
 
   const byId = (id) => document.getElementById(id);
   const SOURCE_LABELS = {
@@ -41,7 +42,17 @@
     const response = result.response;
     const config = response && response.config;
 
-    byId('status-server').textContent = result.source === 'live' ? `reachable on ${where}` : `unreachable on ${where} (${result.error || 'no config yet'})`;
+    const serverEl = byId('status-server');
+    serverEl.textContent = result.source === 'live' ? `reachable on ${where}` : `unreachable on ${where} (${result.error || 'no config yet'})`;
+    if (result.source !== 'live' && IS_FIREFOX) {
+      // Two Firefox-only causes look identical from here: a skeleton older
+      // than 3 omits the CORS header for moz-extension:// origins, and
+      // Firefox treats the 127.0.0.1 host permission as opt-in.
+      const hint = document.createElement('span');
+      hint.className = 'warning';
+      hint.textContent = ' Firefox needs skeleton version 3 or later (re-run /onboard\'s skeleton install) and the 127.0.0.1 permission allowed on Tentacle\'s Permissions tab in about:addons.';
+      serverEl.appendChild(hint);
+    }
     byId('status-source').textContent = SOURCE_LABELS[result.source] || result.source;
     byId('status-path').textContent = (response && response.config_path) || 'unknown';
     byId('status-fetched').textContent = result.fetchedAt ? new Date(result.fetchedAt).toLocaleString() : 'never';

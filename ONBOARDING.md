@@ -1,6 +1,6 @@
 # Onboarding onto Tentacle
 
-Tentacle is a Chrome extension that puts launcher buttons on GitHub, Sentry,
+Tentacle is a Chrome and Firefox extension that puts launcher buttons on GitHub, Sentry,
 and Linear pages. Clicking one fires a `hammerspoon://tentacle` deep link, and
 a Hammerspoon skeleton on your Mac serves your button configuration to the
 extension over localhost and turns each click into a run of your launcher
@@ -82,9 +82,29 @@ different launcher); see `onboarding/tentacle_dispatch.example.lua`.
 
 ## 4. Load the extension
 
+Chrome, Arc, or another Chromium browser:
+
 1. Open `chrome://extensions` (or `arc://extensions`).
 2. Enable Developer mode (top right).
 3. Click "Load unpacked" and select this repo's clone.
+
+Firefox (same folder, no separate build):
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and select the clone's `manifest.json`.
+3. Open `about:addons`, click Tentacle, and on its **Permissions** tab allow
+   access to `127.0.0.1`. Firefox treats that host permission as opt-in;
+   without it, pages show the dead-tentacle button.
+4. The first time you click a Tentacle button, Firefox asks which application
+   should open `hammerspoon://` links. Pick Hammerspoon and tick "always".
+
+Firefox removes temporary add-ons when it quits, so repeat steps 1 to 3 after
+a restart. To keep it installed, use Firefox Developer Edition or Nightly: set
+`xpinstall.signatures.required` to `false` in `about:config`, build an archive
+with `git archive --format=zip -o ../tentacle.xpi HEAD` from the clone, and
+install that file from `about:addons` (gear menu, **Install Add-on From
+File**). Rebuild and reinstall the archive after pulling updates. A signed
+build that installs in release Firefox is tracked in issue #2.
 
 ## 5. Smoke test, in order
 
@@ -119,4 +139,6 @@ Each step verifies one arrow. If a step fails, fix it before moving on.
    files.
 2. Remove the `-- >>> tentacle onboarding >>>` block from `~/.hammerspoon/init.lua`.
 3. Reload Hammerspoon.
-4. Remove the extension from `chrome://extensions`.
+4. Remove the extension from `chrome://extensions`, or in Firefox from
+   `about:addons` (a temporary add-on is already gone once Firefox quits;
+   remove it sooner from `about:debugging`).

@@ -10,7 +10,7 @@ yours: a click can just as well check out a PR branch for manual review,
 kick off a smoke test, or run any other automation that wants to know what
 you had on screen.
 
-A private, unpacked Chrome MV3 extension that injects launcher buttons on
+A private, unpacked MV3 extension for Chrome and Firefox that injects launcher buttons on
 third-party pages (today: GitHub pull request, GitHub file/directory, Sentry
 issue, and Linear ticket pages). Clicking one fires a `hammerspoon://tentacle`
 deep link, and a Hammerspoon skeleton on the user's machine renders the click
@@ -21,7 +21,7 @@ file on the host, not in this repo.
 
 ```
 [Click button on github.com / sentry.io / linear.app]
-   │  (Chrome content script, built here)
+   │  (browser content script, built here)
    ▼
 hammerspoon://tentacle?surface=<id>&action=<id>&url=...[&input=...][&<var>=...]
    │  (Hammerspoon urlevent handler, in onboarding/tentacle.lua)
@@ -126,7 +126,8 @@ URL against.
 ```
 manifest.json       MV3 manifest. `key` pins a stable extension ID. One
                      content_scripts entry per supported surface.
-background.js       Service worker: fetches /config from Hammerspoon, caches
+background.js       Background script (Chrome service worker, Firefox
+                     event page): fetches /config from Hammerspoon, caches
                      it in chrome.storage.local, sets the toolbar badge on
                      failure, opens the options page.
 lib/
@@ -228,6 +229,34 @@ Hammerspoon skeleton's CORS allowlist both stay valid regardless of which
 path Chrome loaded from. The symlink trick is now purely a convenience so you
 don't have to remove and re-add the Tentacle tile on every branch switch, not
 a requirement for a stable extension ID.
+
+### Firefox
+
+The same folder loads in Firefox with no build step; see README.md's
+"Install (Firefox)" for the user-facing steps. Why one manifest serves both:
+
+- `background` lists both `service_worker` (Chrome) and `scripts` (Firefox,
+  which runs MV3 backgrounds as event pages). Each browser ignores the key it
+  does not use. `scripts` loads `lib/storage.js` first because an event page
+  has no `importScripts`; `background.js` guards its `importScripts` call for
+  the same reason.
+- `browser_specific_settings.gecko` gives Firefox a stable add-on ID
+  (`tentacle@local`), since Firefox ignores `key`. Chrome warns about the
+  unrecognized key on the extensions page; that warning is harmless.
+- Keep using the `chrome.*` namespace everywhere. Firefox MV3 supports it with
+  promises, so a `browser.*` polyfill would be dead weight.
+- Firefox assigns each install a random `moz-extension://<uuid>` origin, so
+  the skeleton cannot pin it the way it pins the Chrome ID. `tentacle.lua`
+  sends CORS headers to the pinned Chrome origin and to any
+  `moz-extension://` origin (skeleton version 3 and later). Other Firefox
+  extensions could read the button config; web pages still cannot.
+- Firefox treats `host_permissions` as opt-in, so a fresh install must allow
+  `127.0.0.1` in `about:addons` before the config fetch works.
+
+Lint for Firefox with `npx web-ext lint` (an ad hoc check, not a dependency
+of the repo). Expect 0 errors and a few known warnings: the ignored
+`service_worker` key, `innerHTML` assignments of the constant SVG icon, and
+files that are not part of the extension (`*.sh`, `artifacts/`).
 
 ## Testing
 
