@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tentacle",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Browser tentacle: launcher buttons that fire hammerspoon:// deep links to workflows on your machine.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApFXCxgcSMmT7kk/MyxYdDcneqxLKJ66EIxfuvj6mse5RJARjlmviK3Q7tWRNPg0bOSuw5pUSWt3YUpaRxp0k/WLMDO2Mph9YmaAG98DN84I2EAhqo+3LVf5DUOs6NTVXGNX7cB893/dsQAgBDhUGcbXC1y87oCVMbcOdhMThtClojXGRmSf/41x+3zs7dsJciU45jbxPQ9GAJT7Ff1B2FADxl4X5JXtrCQElKpsQNGFug3NYhKp2Onp6ypqEj0jQW44lpjmqp1P5YIVWHGJwYzBUSc4kKpxBLB1icoSiffSaZCC1/A+Jr7V+44zOKOGE4ybCvt8UGvksFxz0bjwYuQIDAQAB",
   "icons": {
