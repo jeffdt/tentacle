@@ -33,27 +33,28 @@ After pulling updates, click the reload icon on the Tentacle tile in
 
 ## Install (Firefox)
 
-The same folder loads in Firefox; there is no separate build. Clone the repo
-as above, then:
+No clone needed:
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select the clone's `manifest.json`.
-3. Open `about:addons`, click Tentacle, and on its **Permissions** tab allow
-   access to `127.0.0.1`. Firefox treats that host permission as opt-in;
-   without it, pages show the dead-tentacle button.
+1. Download `tentacle.xpi` from the
+   [latest release](https://github.com/jeffdt/tentacle/releases/latest). It is
+   signed by Mozilla as an unlisted add-on, so release Firefox accepts it.
+2. Open `about:addons`, click the gear menu, choose **Install Add-on From
+   File**, and select the downloaded file.
+3. In `about:addons`, click Tentacle, and on its **Permissions** tab make sure
+   access to `127.0.0.1` is allowed. Firefox treats that host permission as
+   opt-in; without it, pages show the dead-tentacle button.
 4. The first time you click a Tentacle button, Firefox asks which application
    should open `hammerspoon://` links. Pick Hammerspoon and tick "always".
 
-Firefox removes temporary add-ons when it quits, so repeat steps 1 to 3 after
-a restart. To keep it installed, use Firefox Developer Edition or Nightly: set
-`xpinstall.signatures.required` to `false` in `about:config`, build an archive
-with `git archive --format=zip -o ../tentacle.xpi HEAD` from the clone, and
-install that file from `about:addons` (gear menu, **Install Add-on From
-File**). Rebuild and reinstall the archive after pulling updates. A signed
-build that installs in release Firefox is tracked in issue #2.
+Firefox checks for updates on its own and installs new releases
+automatically.
 
-After pulling updates to a temporary add-on, click **Reload** on its entry in
-`about:debugging` and hard-reload the page.
+To run Tentacle from a clone instead (for development, or to test a branch),
+open `about:debugging#/runtime/this-firefox`, click **Load Temporary
+Add-on**, select the clone's `manifest.json`, then do steps 3 and 4. Firefox
+removes temporary add-ons when it quits; click **Reload** on its entry in
+`about:debugging` after editing source. Disable the signed install while a
+temporary copy is loaded, since both use the same add-on ID.
 
 ## Host-side wiring (required for buttons to work)
 

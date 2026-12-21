@@ -227,15 +227,19 @@ Chrome, Arc, or another Chromium browser:
 
 Firefox:
 
-1. Open `about:debugging#/runtime/this-firefox`, click "Load Temporary
-   Add-on", and select the clone's `manifest.json`.
-2. In `about:addons` > Tentacle > Permissions, allow access to `127.0.0.1`
-   (opt-in in Firefox; without it pages show the dead-tentacle button).
+1. Have them download `tentacle.xpi` from
+   https://github.com/jeffdt/tentacle/releases/latest and install it from
+   `about:addons` > gear menu > "Install Add-on From File". It is a signed,
+   unlisted build, so release Firefox accepts it and it auto-updates.
+2. In `about:addons` > Tentacle > Permissions, make sure access to
+   `127.0.0.1` is allowed (opt-in in Firefox; without it pages show the
+   dead-tentacle button).
 3. Tell them the first button click will ask which app opens
    `hammerspoon://` links: pick Hammerspoon and tick "always".
-4. Tell them temporary add-ons vanish when Firefox quits, and point them at
-   README.md's "Install (Firefox)" section for the persistent Developer
-   Edition / Nightly route.
+
+If they want to run from the clone instead (to develop or test a branch),
+point them at README.md's "Install (Firefox)" section for the temporary
+add-on route.
 
 Wait for the user's confirmation before phase 6.
 

@@ -18,7 +18,8 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "tentacle@local",
+      "id": "tentacle@jeffdt.github.io",
+      "update_url": "https://github.com/jeffdt/tentacle/releases/latest/download/updates.json",
       "data_collection_permissions": { "required": ["none"] }
     }
   },

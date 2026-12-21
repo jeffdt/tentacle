@@ -241,7 +241,10 @@ The same folder loads in Firefox with no build step; see README.md's
   has no `importScripts`; `background.js` guards its `importScripts` call for
   the same reason.
 - `browser_specific_settings.gecko` gives Firefox a stable add-on ID
-  (`tentacle@local`), since Firefox ignores `key`. Chrome warns about the
+  (`tentacle@jeffdt.github.io`), since Firefox ignores `key`. Never change
+  it: signed releases are tied to it, and a new ID is a separate add-on that
+  existing installs would not update to. Its `update_url` points at the
+  `updates.json` on the latest GitHub release. Chrome warns about the
   unrecognized key on the extensions page; that warning is harmless.
 - Keep using the `chrome.*` namespace everywhere. Firefox MV3 supports it with
   promises, so a `browser.*` polyfill would be dead weight.
@@ -253,10 +256,31 @@ The same folder loads in Firefox with no build step; see README.md's
 - Firefox treats `host_permissions` as opt-in, so a fresh install must allow
   `127.0.0.1` in `about:addons` before the config fetch works.
 
-Lint for Firefox with `npx web-ext lint` (an ad hoc check, not a dependency
-of the repo). Expect 0 errors and a few known warnings: the ignored
-`service_worker` key, `innerHTML` assignments of the constant SVG icon, and
-files that are not part of the extension (`*.sh`, `artifacts/`).
+Lint for Firefox with `npx web-ext lint --self-hosted --ignore-files
+onboarding artifacts scripts '*.md' skills-lock.json` (an ad hoc check, not a
+dependency of the repo). `--self-hosted` is needed because `update_url` is
+only an error for listed add-ons. Expect 0 errors and three known warnings:
+the ignored `service_worker` key and two `innerHTML` assignments of the
+constant SVG icon.
+
+### Releasing (Firefox)
+
+Firefox users install a signed, unlisted build from GitHub releases. To cut
+one:
+
+1. Bump `version` in `manifest.json` and push that commit to `main`. Every
+   signed upload needs a version AMO has not seen before.
+2. Tag it `v<version>` (for example `v0.3.0`) and push the tag.
+
+`.github/workflows/release-firefox.yml` then checks that the tag matches the
+manifest, signs the extension with `web-ext sign --channel unlisted` using
+the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repo secrets, and creates a GitHub
+release holding `tentacle.xpi` and `updates.json`. Installed copies pick it
+up through `update_url`. If signing times out waiting for Mozilla's approval,
+do not re-run the job (AMO rejects a repeated version); download the signed
+file from the AMO developer hub and attach it to the release by hand, along
+with an `updates.json` in the same shape the workflow writes. Chrome Web Store
+publishing is not set up yet (issue #3).
 
 ## Testing
 

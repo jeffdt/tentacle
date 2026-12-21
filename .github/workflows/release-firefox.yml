@@ -1,0 +1,66 @@
+# Signs the extension as an unlisted Firefox add-on on addons.mozilla.org and
+# publishes it as a GitHub release, for every pushed v<version> tag. Installed
+# copies auto-update through the manifest's update_url, which points at the
+# updates.json attached to the latest release. See AGENTS.md, "Releasing".
+name: Release Firefox add-on
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  sign-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the tag matches manifest.json
+        run: |
+          version=$(jq -r .version manifest.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match manifest.json version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "ADDON_ID=$(jq -r .browser_specific_settings.gecko.id manifest.json)" >> "$GITHUB_ENV"
+
+      - name: Sign with addons.mozilla.org (unlisted)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@10.10.0 sign \
+            --channel unlisted \
+            --artifacts-dir dist \
+            --approval-timeout 1800000 \
+            --ignore-files onboarding artifacts scripts '*.md' skills-lock.json specs plans
+          shopt -s nullglob
+          signed=(dist/*.xpi)
+          if [ "${#signed[@]}" -ne 1 ]; then
+            echo "::error::expected one signed .xpi in dist/, found ${#signed[@]}"
+            exit 1
+          fi
+          mv "${signed[0]}" dist/tentacle.xpi
+
+      - name: Write updates.json
+        run: |
+          link="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/tentacle.xpi"
+          jq -n --arg id "$ADDON_ID" --arg version "$VERSION" --arg link "$link" \
+            '{addons: {($id): {updates: [{version: $version, update_link: $link}]}}}' \
+            > dist/updates.json
+          cat dist/updates.json
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/tentacle.xpi dist/updates.json \
+            --title "Tentacle $VERSION" \
+            --generate-notes
